@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Books</h2>
+
+<form method="get">
+  {{ search_form.q }}
+  <button type="submit">Search</button>
+</form>
+
+<div style="display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:1rem;">
+  {% for b in books %}
+    <article style="border:1px solid #ddd; padding:1rem;">
+      {% if b.cover_image %}<img src="{{ b.cover_image.url }}" alt="" style="max-width:100%">{% endif %}
+      <h3><a href="{% url 'book_detail' b.pk %}">{{ b.title }}</a></h3>
+      <p><em>{{ b.author }}</em></p>
+      <p>Avg rating: {{ b.average_rating }}</p>
+      <p>
+        {% for c in b.categories.all %}<small>#{{ c.name }}</small> {% endfor %}
+      </p>
+    </article>
+  {% empty %}
+    <p>No books found.</p>
+  {% endfor %}
+</div>
+
+{% if is_paginated %}
+  <nav>
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Prev</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Next</a>{% endif %}
+  </nav>
+{% endif %}
+{% endblock %}

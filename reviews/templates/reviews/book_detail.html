@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <h2>{{ book.title }}</h2>
+  <p><em>{{ book.author }}</em></p>
+  {% if book.cover_image %}<img src="{{ book.cover_image.url }}" style="max-width:240px">{% endif %}
+  <p>{{ book.description }}</p>
+  <p>Categories: {% for c in book.categories.all %}<small>#{{ c.name }}</small> {% endfor %}</p>
+  <p>Average rating: <strong>{{ book.average_rating }}</strong></p>
+
+  {% if user.is_authenticated %}
+    {% if user_review %}
+      <p>Your review exists — <a href="{% url 'review_edit' user_review.pk %}">edit</a> or
+      <a href="{% url 'review_detail' user_review.pk %}">view</a>.</p>
+    {% else %}
+      <a class="button" href="{% url 'review_add' book.pk %}">Add your review</a>
+    {% endif %}
+  {% else %}
+    <p><a href="{% url 'login' %}">Log in</a> to post a review.</p>
+  {% endif %}
+</article>
+
+<hr>
+<h3>Reviews</h3>
+{% for r in book.reviews.all %}
+  <section style="border-top:1px solid #ddd; padding-top:.6rem;">
+    <p><strong>{{ r.user.username }}</strong> rated {{ r.rating }}/5</p>
+    <p>{{ r.comment }}</p>
+    <p><a href="{% url 'review_detail' r.pk %}">Open</a></p>
+  </section>
+{% empty %}
+  <p>No reviews yet.</p>
+
+  {% if user.is_authenticated and user.is_staff %}
+  <p>
+    <a href="{% url 'book_edit' book.pk %}">Edit Book</a> |
+    <a href="{% url 'book_delete' book.pk %}">Delete Book</a>
+  </p>
+{% endif %}
+
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Review for <a href="{% url 'book_detail' review.book.pk %}">{{ review.book.title }}</a></h2>
+<p>By <strong>{{ review.user.username }}</strong> — Rated {{ review.rating }}/5</p>
+<p>{{ review.comment }}</p>
+{% if user.is_authenticated and (user.is_staff or user.id == review.user_id) %}
+  <p>
+    <a href="{% url 'review_edit' review.pk %}">Edit</a> |
+    <a href="{% url 'review_delete' review.pk %}">Delete</a>
+  </p>
+{% endif %}
+{% endblock %}
